@@ -1,0 +1,45 @@
+---
+import '../styles/global.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Explore permanent Git repositories, manage static deployments, and resolve FlashNS domains." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d2ef9b'/%3E%3Ctext x='6' y='23' font-family='monospace' font-size='24' fill='%23182112'%3Ep%3C/text%3E%3C/svg%3E" />
+    <title>Permahub — Permanent by design</title>
+  </head>
+  <body>
+    <a href="#workspace" class="skip">Skip to workspace</a>
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Permahub home"><span class="brand-mark" aria-hidden="true">p/</span>permahub<span class="beta">v1</span></a>
+      <p class="nav-label">WORKSPACE</p>
+      <nav aria-label="Workspace">
+        <button class="nav-item selected" data-tab="bucket" aria-pressed="true"><span aria-hidden="true">⌘</span> Bucket Explorer <span class="nav-shortcut">01</span></button>
+        <button class="nav-item" data-tab="deployments" aria-pressed="false"><span aria-hidden="true">↗</span> Deployments <span class="nav-shortcut">02</span></button>
+        <button class="nav-item" data-tab="flashns" aria-pressed="false"><span aria-hidden="true">◎</span> FlashNS <span class="nav-shortcut">03</span></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="network"><span class="dot"></span> Arweave storage</div><p>Keep the code.<br />Lose the expiration date.</p><code>permahub.click</code></div>
+    </aside>
+    <main id="workspace">
+      <header class="topbar"><div><span class="muted">Workspace</span><span class="slash">/</span><span id="breadcrumb">Bucket Explorer</span></div><button id="identity-open" class="button quiet">Load signing key</button></header>
+      <div class="content">
+        <div class="eyebrow">THE PERMANENT WEB / YOUR WORKSPACE</div>
+        <div class="page-heading"><div><h1 id="page-title">Code that stays.</h1><p id="page-description">Your repositories, branches, and history. Stored for the long run.</p></div><span class="outline-label">PUBLIC READ · SIGNED WRITE</span></div>
+        <form id="owner-form" class="owner-bar"><label for="owner">Owner identity</label><div class="owner-input"><span aria-hidden="true">↳</span><input id="owner" name="owner" type="text" spellcheck="false" autocomplete="off" required pattern="ed25519:[0-9a-f]{64}" aria-describedby="owner-hint" /><button class="button primary" type="submit">Explore owner <span aria-hidden="true">→</span></button></div><p id="owner-hint">Use the ed25519 identity printed by <code>permahub init</code>. No key needed to explore.</p></form>
+        <div id="notice" role="status" aria-live="polite" hidden></div>
+        <section id="bucket" aria-label="Bucket Explorer">
+          <div class="section-heading"><h2>Repositories</h2><span class="muted">Git, without a server to maintain</span></div>
+          <div id="repositories" class="panel empty"><div class="empty-symbol" aria-hidden="true">[ / ]</div><h3>A permanent home for your code.</h3><p>Enter an owner identity above to discover their public repositories.</p><code>git clone permahub://&lt;owner&gt;/&lt;repo&gt;</code></div>
+          <div id="repo-detail" hidden class="panel detail"><div class="section-heading"><h2 id="repo-title"></h2><label>Reference <select id="ref-select"></select></label></div><div class="repo-columns"><div><h3>Commit history</h3><div id="commits"></div></div><div><h3 id="tree-title">Files</h3><button id="tree-up" class="button quiet" hidden>Back to root</button><div id="tree"></div><pre id="file-content" hidden></pre></div></div></div>
+        </section>
+        <section id="deployments" aria-label="Deployments" hidden><div class="section-heading"><h2>Deployments</h2><span class="muted">Immutable assets. Movable pointers.</span></div><div id="deployment-list" class="panel empty"><h3>Every release has a place.</h3><p>Explore an owner to see active releases and deployment history.</p><code>permahub deploy ./dist --project my-site</code></div></section>
+        <section id="flashns" aria-label="FlashNS Manager" hidden><div class="section-heading"><h2>FlashNS records</h2><span class="muted">A readable address for permanent content</span></div><div id="domain-list" class="panel empty"><h3>Names for what comes next.</h3><p>Explore an owner to inspect permanent domains and ephemeral previews.</p></div><form id="domain-form" class="panel link-form"><h3>Link a manifest</h3><div class="form-grid"><label>Domain or subdomain (e.g. preview or myapp.bernie)<input name="subdomain" required maxlength="253" placeholder="preview or myapp.bernie" /></label><label>Manifest transaction ID<input name="manifest" required pattern="(?:[A-Za-z0-9_]|-){43}" /></label><label>Mode<select name="mode"><option value="ephemeral">Ephemeral preview</option><option value="permanent">Permanent production</option></select></label><label>TTL in seconds<input name="ttl" type="number" min="60" max="31536000" value="86400" required /></label></div><button class="button primary" type="submit">Sign &amp; link domain</button><p class="muted">Signing happens locally. Your private key never leaves this browser session.</p></form><details class="panel resolver-note"><summary>Cloud HTTPS URLs</summary><p>Every FlashNS record includes a cloud HTTPS URL that works without a local proxy, custom DNS setup, or client install. Share the live HTTPS URL shown with each record; the custom FQDN remains its canonical FlashNS name.</p></details></section>
+        <footer><span>Built on Arweave. Owned by you.</span><span>BUCKET / DEPLOY / FLASHNS</span></footer>
+      </div>
+    </main>
+    <dialog id="identity-dialog"><form method="dialog"><button class="dialog-close button quiet" aria-label="Close signing key dialog">Close</button></form><h2>Your key. Your signature.</h2><p>Choose the <code>key.json</code> created by <code>permahub init</code>. It stays in memory and is cleared when this page closes. Never choose your upload key.</p><label for="key-file">Identity key file</label><input id="key-file" type="file" accept=".json,application/json" /><p id="key-status" role="status"></p><button id="forget-key" class="button quiet">Forget signing key</button></dialog>
+    <script>import '../scripts/app';</script>
+  </body>
+</html>
